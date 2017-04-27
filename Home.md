@@ -1,26 +1,26 @@
 `WTFSocket` 是服务器框架的入口类，含有5条属性，对应了5大组件：
 
-- **调度器**：框架工作流程控制。
+- **[WTFSocketScheduler](https://github.com/ZhangFly/WTFSocket_Server_JAVA/wiki/WTFSocketScheduler)**：框架工作流程控制。
 ```java
 public static final WTFSocketScheduler SCHEDULER;
 ```
 
-- **协议簇**：通信数据解析。
+- **[WTFSocketProtocolFamily](https://github.com/ZhangFly/WTFSocket_Server_JAVA/wiki/WTFSocketProtocolFamily)**：通信数据解析。
 ```java
 public static final WTFSocketProtocolFamily PROTOCOL_FAMILY;
 ```
 
-- **路由**：消息双方定位。
+- **[WTFSocketRouting](https://github.com/ZhangFly/WTFSocket_Server_JAVA/wiki/WTFSocketRouting)**：消息双方定位。
 ```java
 public static final WTFSocketRouting ROUTING;
 ```
 
-- **安全**：安全策略。
+- **[WTFSocketSecure](https://github.com/ZhangFly/WTFSocket_Server_JAVA/wiki/WTFSocketSecure)**：安全策略。
 ```java
 public static final WTFSocketSecure SECURE;
 ```
 
-- **事件组**：事件的监听。
+- **[WTFSocketEventsGroup](https://github.com/ZhangFly/WTFSocket_Server_JAVA/wiki/WTFSocketEventsGroup)**：事件的监听。
 ```java
 public static final WTFSocketEventsGroup EVENTS_GROUP;
 ```

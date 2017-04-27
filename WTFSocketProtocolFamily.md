@@ -8,7 +8,7 @@
 public void registerParser(WTFSocketProtocolParser parser);
 ```
 
-向协议簇组成一个解析器，解析器是实际数据解析的执行者，解析器通过接口定义。
+可以向协议簇组成一个解析器。解析器是实际数据解析的执行者，解析器通过接口定义。
 
 ```java
 public interface WTFSocketProtocolParser {
@@ -46,8 +46,8 @@ public interface WTFSocketProtocolParser {
 }
 ```
 
-当收到一个消息的处理任务时协议簇轮询所有已注册的解析器的isResponse方法，判定该解析器是否响应该消息。如果解析器的isResponse方法返回true，这调用解析器的相应方法处理消息。如果所有的解析器均不响应，则抛出WTFSocketProtocolUnsupportedException异常。
+当收到一个消息的处理任务时协议簇轮询所有已注册的解析器的isResponse方法，判定该解析器是否响应该消息。如果解析器的isResponse方法返回true，则调用解析器的相应方法处理消息。如果所有的解析器均不响应，则抛出WTFSocketProtocolUnsupportedException异常。
 
 用户可以建立自己的类实现该接口，并将其注册到协议簇来实现对自定义协议的支持。协议簇中默认注册了一个解析器 WTFSocketDefaultProtocolParser，该解析器用于处理默认的协议（[WTFSocketProtocl](https://zoutstanding.gitbooks.io/wtfsocket-protocol/content/)）。
 
-需要注意的是，所有的解析器在系统中均为单例模式，所以在解析器中使用静态变量和实例变量是**不安全**的。
+需要注意的是，所有的解析器在系统中均为单例模式，所以在解析器中使用静态变量和实例变量是***不安全***的。
