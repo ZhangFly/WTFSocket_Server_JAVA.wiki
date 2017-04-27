@@ -1,6 +1,4 @@
-# WTFSocket
-
-框架的入口类，含有5条属性，对应了框架的5大组件：
+`WTFSocket` 是服务器框架的入口类，含有5条属性，对应了5大组件：
 
 - **调度器**：框架工作流程控制。
 ```java
@@ -12,17 +10,17 @@ public static final WTFSocketScheduler SCHEDULER;
 public static final WTFSocketProtocolFamily PROTOCOL_FAMILY;
 ```
 
-- **路由**：消息转发定位。
+- **路由**：消息双方定位。
 ```java
 public static final WTFSocketRouting ROUTING;
 ```
 
-- **安全**：安全策略代理。
+- **安全**：安全策略。
 ```java
 public static final WTFSocketSecure SECURE;
 ```
 
-- **事件组**：事件的监听注册。
+- **事件组**：事件的监听。
 ```java
 public static final WTFSocketEventsGroup EVENTS_GROUP;
 ```
@@ -36,7 +34,7 @@ static void run(WTFSocketConfig config);
 ```java
 /**
  * 启动框架
- * 以TCP的方式监听 0.0.0.0:1234
+ * 并以TCP的方式监听 0.0.0.0:1234
  */
 WTFSocket.run(new WTFSocketConfig()
                 .setTcpPort(1234));
