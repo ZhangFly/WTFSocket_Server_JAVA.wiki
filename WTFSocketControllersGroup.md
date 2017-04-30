@@ -1,8 +1,8 @@
 [WTFSocketControllersGroup](https://github.com/ZhangFly/WTFSocket_Server_JAVA/wiki/WTFSocketControllersGroup)实现了WTFSocketHandler接口，是框架默认提供的一个处理服务，也是我们推荐使用的方式。[WTFSocketControllersGroup](https://github.com/ZhangFly/WTFSocket_Server_JAVA/wiki/WTFSocketControllersGroup)管理了一系列控制器，每一个控制器对应着一项任务。框架在接受到消息是会选择相应的控制器处理消息，这样服务器的业务逻辑就可以写在每一个控制器中。
 [WTFSocketControllersGroup](https://github.com/ZhangFly/WTFSocket_Server_JAVA/wiki/WTFSocketControllersGroup)的工作流程如下：
-![](http://ww3.sinaimg.cn/large/006tNc79gy1ff269ryfy9j30qe0icdhd.jpg)
+![](http://ww2.sinaimg.cn/large/006tNbRwly1ff4iu9irwcj30qe0n2762.jpg)
 
-[WTFSocketControllersGroup](https://github.com/ZhangFly/WTFSocket_Server_JAVA/wiki/WTFSocketControllersGroup)的工作流程与[WTFSocketProtocolFamily](https://github.com/ZhangFly/WTFSocket_Server_JAVA/wiki/WTFSocketProtocolFamily)类似，两者最大的区别是：[WTFSocketProtocolFamily](https://github.com/ZhangFly/WTFSocket_Server_JAVA/wiki/WTFSocketProtocolFamily)在其中一个解析器响应了请求后，请求将会被消费；[WTFSocketControllersGroup](https://github.com/ZhangFly/WTFSocket_Server_JAVA/wiki/WTFSocketControllersGroup)在其中一个控制器响应了请求后，请求不会被消费，剩下的控制器仍然可以响应该请求，并通过操纵reponses数组对以前的控制器的回复数据进行修改。
+[WTFSocketControllersGroup](https://github.com/ZhangFly/WTFSocket_Server_JAVA/wiki/WTFSocketControllersGroup)的工作流程与[WTFSocketProtocolFamily](https://github.com/ZhangFly/WTFSocket_Server_JAVA/wiki/WTFSocketProtocolFamily)类似，两者最大的区别是：[WTFSocketProtocolFamily](https://github.com/ZhangFly/WTFSocket_Server_JAVA/wiki/WTFSocketProtocolFamily)在其中一个解析器响应了请求后，请求将会被消费；[WTFSocketControllersGroup](https://github.com/ZhangFly/WTFSocket_Server_JAVA/wiki/WTFSocketControllersGroup)在其中一个控制器响应了请求后，将有控制器来决定请求是否被消费，如果请求不被消费剩下的控制器仍然可以响应该请求，并通过操纵reponses数组对以前的控制器的回复数据进行修改。
 
 下面来看看WTFSocketController的定义：
 
@@ -11,7 +11,15 @@
  * 控制器接口
  */
 public interface WTFSocketController {
-
+	/**
+	 * 设置控制器优先级
+     *
+	 * @return 优先级
+	 */
+    default int getPriority() {
+      return WTFSocketPriority.MEDIUM；
+    }
+  
     /**
      * 是否响应该请求
      *
@@ -26,9 +34,10 @@ public interface WTFSocketController {
      * @param source 请求发送者
      * @param request 请求消息
      * @param responses 回复消息数组
+     * @return 请求是否被消费
      * @throws WTFSocketException 发送异常
      */
-    void work(WTFSocketRoutingItem source, WTFSocketMsg request, List<WTFSocketMsg> responses) throws WTFSocketException;
+    boolean work(WTFSocketRoutingItem source, WTFSocketMsg request, List<WTFSocketMsg> responses) throws WTFSocketException;
 
 }
 ```
@@ -58,8 +67,9 @@ public class MyController1 implements WTFSocketController {
   }
   
   @Override
-  public void  work(WTFSocketRoutingItem source, WTFSocketMsg request, List<WTFSocketMsg> responses) throws WTFSocketException {
+  public boolean  work(WTFSocketRoutingItem source, WTFSocketMsg request, List<WTFSocketMsg> responses) throws WTFSocketException {
     //do something
+    return true;
   }
 }
 ```
@@ -73,8 +83,9 @@ public class MyController2 implements WTFSocketController {
   }
   
   @Override
-  public void  work(WTFSocketRoutingItem source, WTFSocketMsg request, List<WTFSocketMsg> responses) throws WTFSocketException {
+  public boolean  work(WTFSocketRoutingItem source, WTFSocketMsg request, List<WTFSocketMsg> responses) throws WTFSocketException {
     //do another something
+    return true;
   }
 }
 ```
@@ -89,10 +100,11 @@ public class Main {
     controllersGroup.addController(new MyController1())
     controllersGroup.addController(new MyController2());
     
-    WTFSocket.SCHEDULER.setHandler(controllersGroup);
+    WTFSocketServer server = new WTFSocketServer();
+    server.getScheduler().setHandler(controllersGroup);
     
     // 启动服务器
-    WTFSocket.run(new WTFSocketConfig()
+    server.run(new WTFSocketConfig()
                  		.setTcpPort(1234));
   }
 }
@@ -138,8 +150,9 @@ public class MyController1 implements WTFSocketController {
   }
   
   @Override
-  public void  work(WTFSocketRoutingItem source, WTFSocketMsg request, List<WTFSocketMsg> responses) throws WTFSocketException {
+  public boolean  work(WTFSocketRoutingItem source, WTFSocketMsg request, List<WTFSocketMsg> responses) throws WTFSocketException {
     //do something
+    return true;
   }
 }
 ```
@@ -154,8 +167,9 @@ public class MyController1 implements WTFSocketController {
   }
   
   @Override
-  public void  work(WTFSocketRoutingItem source, WTFSocketMsg request, List<WTFSocketMsg> responses) throws WTFSocketException {
+  public boolean  work(WTFSocketRoutingItem source, WTFSocketMsg request, List<WTFSocketMsg> responses) throws WTFSocketException {
     //do anthor something
+    return true;
   }
 }
 ```
@@ -167,7 +181,7 @@ public class Main {
   public static void main(String args[]) {
 	// 自动扫描指定包路径下添加了@Controller注解的控制器添加
     // 启动服务器
-    WTFSocket.run(new WTFSocketConfig()
+    new WTFSocketServer().run(new WTFSocketConfig()
                  		.setTcpPort(1234));
   }
 }

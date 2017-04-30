@@ -12,6 +12,15 @@ public void registerParser(WTFSocketProtocolParser parser);
 
 ```java
 public interface WTFSocketProtocolParser {
+  	/**
+     * 设置优先级
+     *
+     * @return 优先级
+     */
+    default int getPriority() {
+      return WTFSocketPriority.MEDIUM;
+	}
+  
     /**
      * 是否负责解析该字符串数据
      *

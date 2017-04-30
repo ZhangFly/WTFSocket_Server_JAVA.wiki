@@ -81,7 +81,7 @@ public class HelloWorldController implements WTFSocketController {
   }
   
   @Override
-  public void  work(WTFSocketRoutingItem source, WTFSocketMsg request, List<WTFSocketMsg> responses) throws WTFSocketException {
+  public boolean  work(WTFSocketRoutingItem source, WTFSocketMsg request, List<WTFSocketMsg> responses) throws WTFSocketException {
     
     // 将临时成员注册为正式成员
     // 只有成为正式成员，才能自由的收发消息
@@ -99,6 +99,7 @@ public class HelloWorldController implements WTFSocketController {
       put("say", "hello world");
     }});
     responses.add(helloWorld);
+    return true;
   }
 }
 ```
@@ -111,7 +112,7 @@ public class Main {
  	 * 自动扫描指定包路径下添加了@Controller注解的控制器添加
  	 * 并以TCP的方式监听 0.0.0.0:1234
  	 */
-	WTFSocket.run(new WTFSocketConfig()
+	new WTFSocketServer().run(new WTFSocketConfig()
                 		.setTcpPort(1234));
   }
 }
